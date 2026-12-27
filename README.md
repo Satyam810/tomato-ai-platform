@@ -1,8 +1,18 @@
-# Tomato AI Platform
+<h1 align="center">Tomato AI Platform</h1>
+<p align="center"><img src="tomato-line.svg" width="200" height="10" alt=""></p>
 
-**[Open Request Studio](https://tomato-gateway.satyamvatsa810.workers.dev/)** · [Run locally](#run-locally) · [Inspect a refund](#prove-a-refund) · [Read the results](#what-we-measured) · [Interview refresher](#interview-refresher)
+<p align="center"><a href="https://tomato-gateway.satyamvatsa810.workers.dev/">Open Request Studio</a></p>
 
-## What is Tomato AI?
+| Explore | Reference |
+| --- | --- |
+| 1. [What is Tomato AI?](#1-what-is-tomato-ai) | 7. [Changing a prompt or route](#7-changing-a-prompt-or-route) |
+| 2. [Try it in three minutes](#2-try-it-in-three-minutes) | 8. [What we measured](#8-what-we-measured) |
+| 3. [How the system fits together](#3-how-the-system-fits-together) | 9. [Cost model and optional operator setup](#9-cost-model-and-optional-operator-setup) |
+| 4. [Anatomy of a request](#4-anatomy-of-a-request) | 10. [Interview refresher](#10-interview-refresher) |
+| 5. [Prove a refund](#5-prove-a-refund) | 11. [Source guide](#11-source-guide) |
+| 6. [Run locally](#6-run-locally) |  |
+
+## 1. What is Tomato AI?
 
 Tomato AI is an OpenAI-compatible gateway that gives product teams one place to control model access, protect customer data and explain what happened on each request.
 
@@ -16,9 +26,9 @@ Tomato AI is an OpenAI-compatible gateway that gives product teams one place to 
 
 ![A simulated request masks an email, skips Groq after an injected failure and succeeds on Cloudflare. The receipt shows both attempts.](tomato-route.svg)
 
-## Try it in three minutes
+## 2. Try it in three minutes
 
-The public app uses synthetic orders and simulated models. It runs real gateway, policy and storage code. No account or provider key is needed. Use synthetic inputs only.
+Use synthetic inputs only. The demo runs the gateway and storage with simulated models. No sign-in required.
 
 | In Studio | Try this | What to look for |
 | --- | --- | --- |
@@ -31,13 +41,11 @@ The public app uses synthetic orders and simulated models. It runs real gateway,
 
 A temporary workspace lasts **30 minutes**. It allows ten prompt versions including seeds and three comparisons of up to four cases each. Open a separate browser profile to see an independent workspace. Tabs sharing the same cookie share changes.
 
-## How the system fits together
+## 3. How the system fits together
 
 ![Gateway request flow through guardrails, cache, routing and usage settlement to the response, with separate agent tools, trace storage and read-only MCP.](tomato-architecture.svg)
 
-Read across the top row and back along the middle. A cache hit skips the model. The lower row separates the optional refund action from the trace pipeline and the read-only metrics interface.
-
-TypeScript runs on both targets. React, Vite and Tailwind build the UI. Hono handles HTTP, Zod validates input, and SQLite holds transactional state. The same gateway takes a store and transport as dependencies. Switching to a controlled upstream exercises routing and accounting without spending provider quota.
+React, Vite and Tailwind power Studio. Both TypeScript runtimes use Hono for HTTP, Zod for validation and SQLite for transactional state. The gateway accepts interchangeable stores and model transports.
 
 | Boundary | Local Node | Hosted Cloudflare Worker |
 | --- | --- | --- |
@@ -46,11 +54,9 @@ TypeScript runs on both targets. React, Vite and Tailwind build the UI. Hono han
 | Guest demo | Synthetic preview and proof routes. | Each guest gets a `PREVIEW` Durable Object with its own SQLite state, expiry alarm and up to 100 recent traces. A proof uses a fresh isolated object. |
 | Traces | Deferred local writes. | Control requests schedule `TRACE_QUEUE` delivery with `waitUntil`. The consumer inserts into D1 `TRACES` idempotently and updates the recent trace projection. Guest traces stay inside their preview. |
 
-**Where the hot path ends.** Admission, budget reservation and settlement belong with the request. A refund write must commit before the agent describes it. Trace delivery can finish later. The dashboard can lag, and failed enqueues can leave gaps. Usage enforcement reads authoritative state independently of trace delivery.
+**Consistency and scaling.** Budget holds and ledger writes are synchronous. Trace delivery can lag or fail, so admission reads authoritative state. At higher traffic, watch control-object contention and queue backlog. Partition by team if the writer saturates. A process restart can interrupt comparisons.
 
-**Where this design would strain.** A single control object simplifies consistent limits and ledger updates. At higher throughput, watch object contention, queue backlog and trace freshness. Partition by team before scaling the control writer. Background comparisons use bounded application jobs and can be interrupted by a process restart.
-
-## Anatomy of a request
+## 4. Anatomy of a request
 
 1. **Authenticate and admit.** Resolve the team from the bearer key. Per-key RPM admission happens before cache lookup. A rejected request returns `429` with a reason. RPM responses include `Retry-After`.
 2. **Protect the input.** Validate text messages and function schemas. Mask recognized phone, email, Aadhaar and PAN patterns before dispatch. Receipts record redaction counts. Blocked topics in messages or tools return `403` before reuse. Hindi and Hinglish support includes labeled digit-by-digit sequences. Names, arbitrary speech and every possible identifier are outside this pattern matcher.
@@ -60,7 +66,7 @@ TypeScript runs on both targets. React, Vite and Tailwind build the UI. Hono han
 6. **Recover before emitting text.** The default gateway allows two attempts per route with a 15-second attempt timeout, exponential backoff and jitter on transient failures. A 429, server failure or timeout can lead to fallback. Three counted failures open the circuit for 30 seconds. After cooldown one probe may proceed. Success resets it, failure reopens it. Circuit state is local to the gateway instance. Once streaming begins, an interruption is recorded without splicing in another answer.
 7. **Return and trace.** Buffered JSON Schema requests support a bounded subset, one repair attempt and `422` on repeated invalid output. Schema mode requires buffered text without tools. The receipt ties attempts, fallback, cache, timing, redactions, tokens and reference cost to a request ID. Overview aggregates recent traces by team with p50, p95, error rate and spend.
 
-## Prove a refund
+## 5. Prove a refund
 
 The model can request **`resolve_refund`** through chat function calling. The application accepts exactly one call with only the matching `order_id`. The model cannot pick the amount, authorize a different order or write SQL.
 
@@ -68,25 +74,16 @@ The model can request **`resolve_refund`** through chat function calling. The ap
 2. Application code checks the mock order's eligibility and requires an amount above zero and at most ₹1,000. A unique team/order key and `INSERT OR IGNORE` make replay return the original ledger reference.
 3. A second, tool-free gateway call summarizes the recorded decision. The app controls the INR amount and approved wording. A summary failure cannot undo a committed refund.
 
-From a local checkout, run either check after installation.
-
 ```powershell
 npm.cmd run proof -- "path/to/downloaded-proof.json"
 npm.cmd run proof
 ```
 
-The first command checks the export's internal consistency. Change the replay reference in a copy and it should fail. The second creates a fresh database, closes and reopens it between resolutions and inspects it read-only. Expect **one insert, no update or delete, four traces, zero outstanding holds and ₹0 additional refund on replay**. The verifier checks IDs, route attempts, masking, usage and ledger history independently of the decision code. A consistent export alone cannot authenticate its origin.
+Change the replay reference in a copy of the export. The first check should reject it. The second reopens a fresh SQLite database between resolutions and checks **one insert, no updates or deletes, four traces, zero holds and no additional refund**. A consistent export alone cannot authenticate its origin.
 
-Inspect the generated proof database directly with these queries.
+See the [proof harness](tests/proof.ts) and [independent verifier](server/check.ts) for the database checks.
 
-```sql
-SELECT action, team, order_id, reference FROM refund_writes ORDER BY rowid;
-SELECT team, order_id, reference, amount FROM refunds JOIN orders ON order_id = id;
-SELECT id, json_extract(data,'$.provider'), json_extract(data,'$.attempts') FROM traces ORDER BY rowid;
-SELECT COUNT(*) FROM holds;
-```
-
-## Run locally
+## 6. Run locally
 
 Use Git, Node.js **24.12+** and npm. The commands below use Windows PowerShell. On macOS or Linux use `npm` in place of `npm.cmd`. Install Chrome for the browser checks, or set `$env:BROWSER_CHANNEL='msedge'` if using Edge on Windows.
 
@@ -132,11 +129,11 @@ Successful chat responses expose `X-Request-Id`, `X-Tomato-Provider` and `X-Toma
 
 Chat clients supply function definitions and execute the returned tool calls themselves. The refund app implements `resolve_refund` internally. It is never exposed through MCP.
 
-The MCP server implements stateless Streamable HTTP with JSON-RPC 2.0. It supports `initialize`, `ping`, `tools/list` and `tools/call`. Notifications return 202. The only tool is **`team_metrics`**. Use `{}` or `{"window":"recent"}` for up to 1,000 recent team traces, or `{"window":"yesterday_ist"}` for the preceding Indian calendar day within retained data. Results include sample counts, latency, errors, cache hits and reference cost. The key fixes team scope. Team overrides, writes, revoked keys and evaluator keys are rejected.
+Use an ordinary team key for stateless Streamable HTTP (JSON-RPC 2.0). The server supports `initialize`, `ping`, `tools/list` and `tools/call`. Its only tool, **`team_metrics`**, returns aggregate latency, errors, cache hits and reference cost. Pass `{}` for up to 1,000 recent traces or `{"window":"yesterday_ist"}` for the previous Indian calendar day within retained data. Team overrides, writes and evaluator keys are rejected.
 
 Run `npm.cmd run test:mcp` for an external SDK client against a separate server process. To connect your own client, stop the local server, set `$env:TOMATO_MCP='1'` and run `npm.cmd start`. Configure `http://127.0.0.1:8787/mcp` and supply the ordinary team bearer key through the client's secure settings.
 
-## Changing a prompt or route
+## 7. Changing a prompt or route
 
 **Prompt registry.** Saving creates a version. A comparison snapshots two versions and the labeled cases, substitutes `{{case}}` and dispatches each combination to both pinned models through the gateway. Cache and fallback are disabled for comparison. The runner scores exact labels after trimming and case folding. Check errors, latency, tokens and reference cost beside each answer. Promotion updates the active version without a deploy. The public simulator uses fixed classification rules, so arbitrary edits may have no effect.
 
@@ -144,7 +141,7 @@ Run `npm.cmd run test:mcp` for an external SDK client against a separate server 
 
 Read `X-Tomato-Variant` and `X-Tomato-Experiment` alongside the actual provider. A recovered B request still counts under B. Online metrics separate modes and include repeated requests, primary successes, recoveries and failures. Twelve simulated requests illustrate attribution. They cannot establish a quality winner.
 
-## What we measured
+## 8. What we measured
 
 ### Recorded provider traffic
 
@@ -189,17 +186,17 @@ Windows, Node v24.20.0, in-memory SQLite, ten warm-ups and 50 simultaneous loopb
 
 [The benchmark](tests/bench.ts) measures HTTP handler entry through stream completion minus upstream acquisition and reader waits. It includes parsing, routing, SSE transformation and settlement. Socket setup, downstream drain and deferred trace writes are excluded. Reader waits can include scheduling. Both controlled runs met the 50 ms p95 overhead target. The difference between runs does not establish a speedup. Hosted load and real-provider concurrency remain unmeasured.
 
-## Cost model and optional operator setup
+## 9. Cost model and optional operator setup
 
 Receipts use **reference INR** at a fixed ₹85/USD. Per million input/output tokens the catalog uses $0.17/$0.36 for Groq and $0.293/$2.253 for Workers AI. The archived calls total about ₹0.127 in reference cost. ₹0 outlay denotes simulation or confirmed free operation. These figures are estimates independent of an invoice.
 
-The public workspace has no live model controls. For a separately authorized local operator run, check current free-only status, model availability and sufficient unused quota first. See [Groq models](https://console.groq.com/docs/models), [Groq limits](https://console.groq.com/docs/rate-limits), [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [REST setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/). Skip live testing if any allowance is uncertain.
+Live models require a separate operator profile. Verify free-only status, model availability and remaining quota first. See [Groq models](https://console.groq.com/docs/models), [Groq limits](https://console.groq.com/docs/rate-limits), [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [REST setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/). Skip live testing if any allowance is uncertain.
 
 1. Confirm `git check-ignore -v .dev.vars` shows an ignore rule and `git ls-files -- .dev.vars` prints nothing. Only create the file from the example if absent. Set `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` privately. Scope access to the intended account and Workers AI. Keep credentials out of frontend variables.
 2. Only after authorization and quota checks, use `npm.cmd run lab -- <batch-name> --confirmed-free` with a unique 5–36 character lowercase alphanumeric or hyphenated name. Port 8788 serves a separate database and restricted synthetic presets. A full comparison needs eight calls per provider.
 3. The journal reserves calls before dispatch, up to eight Groq and ten Cloudflare requests per batch. A failed or uncertain dispatch blocks that provider. Missing or insufficient Groq quota headers stop further calls. Cloudflare does not supply a remaining-neuron balance here. Reopening a batch preserves its journal. A new name creates a separate cap. Never run concurrent batches or rely on this as an account-wide limit.
 
-## Interview refresher
+## 10. Interview refresher
 
 | Concept | Where and how Tomato uses it | Why it matters |
 | --- | --- | --- |
@@ -216,7 +213,7 @@ The public workspace has no live model controls. For a separately authorized loc
 | Evals | Background jobs compare frozen prompts and labeled cases on pinned routes. | A fallback or cache hit would obscure which model produced the answer. |
 | A/B routing | A stable subject hash selects an arm. Recovered requests stay attributed to that arm. | Operators can see when fallback hides a weak primary route. |
 
-## Source guide
+## 11. Source guide
 
 | Start here | Responsibility |
 | --- | --- |

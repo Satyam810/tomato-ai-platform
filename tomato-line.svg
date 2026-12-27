@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="10" viewBox="0 0 200 10">
+<style>@media (prefers-reduced-motion:no-preference){circle{animation:route 2s ease-in-out 1}}@keyframes route{from{transform:translateX(-94px)}to{transform:translateX(0)}}</style>
+<path stroke="#b93422" stroke-width="2" d="M1 5H199"/>
+<circle cx="100" cy="5" r="4" fill="#b93422"/>
+</svg>

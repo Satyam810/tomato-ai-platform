@@ -1,66 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 740" width="1080" height="740" role="img" aria-labelledby="title description">
-<title id="title">Tomato AI · One chat request</title>
-<desc id="description">Read across the top and back along the middle row. A cache hit skips dispatch. Traces are deferred. Refund tools and MCP use different permissions.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" aria-labelledby="title desc">
+<title id="title">Tomato gateway request flow</title>
+<desc id="desc">Cache hits bypass provider dispatch. Model tool calls go to the refund agent. Hosted traces are queued separately and MCP reads only team metrics.</desc>
 <style>
-text{font-family:system-ui,sans-serif;fill:#202c29}
-.h{font-size:24px;font-weight:700}
-.k{font:600 17px monospace;fill:#a73323;letter-spacing:1px}
-.d{font-size:19px}
-path{fill:none;stroke:#386e5a;stroke-width:3;marker-end:url(#arrow)}
+text{font:16px Arial,sans-serif;text-anchor:middle;fill:#344150}
+.head{font-weight:700;font-size:18px;fill:#182330}
+rect.node{fill:white;stroke:#77818a;stroke-width:1.4}
+path{fill:none;stroke:#344150;stroke-width:1.8;marker-end:url(#end)}
 </style>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><polygon points="0,0 10,5 0,10" fill="#386e5a"/></marker></defs>
-<rect width="1080" height="740" rx="22" fill="#f7f5ed"/>
-<text x="28" y="45" class="h">Tomato AI   /   Request flow</text>
-<text x="1052" y="44" text-anchor="end" class="k">POST /v1/chat/completions</text>
-<g transform="translate(28 76)">
-<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
-<text x="16" y="31" class="k">01   ENTRY</text><text x="16" y="68" class="h">Studio or API</text>
-<text x="16" y="106" class="d">Resolve team from key</text><text x="16" y="134" class="d">Check requests per minute</text>
+<defs><marker id="end" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#344150"/></marker></defs>
+<rect width="900" height="470" fill="white"/>
+<rect x="0" y="324" width="900" height="146" fill="#f5f7f9"/>
+<g transform="translate(22 22)">
+<rect class="node" width="236" height="78"/>
+<text class="head" x="118" y="31">Chat request</text>
+<text x="118" y="56">Team key and RPM</text>
 </g>
-<g transform="translate(391 76)">
-<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
-<text x="16" y="31" class="k">02   GUARDRAILS</text><text x="16" y="68" class="h">Protect the request</text>
-<text x="16" y="106" class="d">Mask PII · block topics</text><text x="16" y="134" class="d">Check scoped FAQ cache</text>
+<g transform="translate(332 22)">
+<rect class="node" width="236" height="78"/>
+<text class="head" x="118" y="31">Guardrails</text>
+<text x="118" y="56">PII, topics and cache</text>
 </g>
-<g transform="translate(754 76)">
-<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
-<text x="16" y="31" class="k">03   CACHE MISS</text><text x="16" y="68" class="h">Route by team policy</text>
-<text x="16" y="106" class="d">Select primary provider</text><text x="16" y="134" class="d">Reserve tokens and INR</text>
+<g transform="translate(642 22)">
+<rect class="node" width="236" height="78"/>
+<text class="head" x="118" y="31">Routing policy</text>
+<text x="118" y="56">Reserve team budget</text>
 </g>
-<g transform="translate(754 304)">
-<rect width="298" height="156" rx="15" fill="#fff0e9" stroke="#d3d8ce"/>
-<text x="16" y="31" class="k">04   TRANSPORT</text><text x="16" y="68" class="h">Groq or Workers AI</text>
-<text x="16" y="106" class="d">Retry · breaker · fallback</text><text x="16" y="134" class="d">Public demo simulates both</text>
+<g transform="translate(22 202)">
+<rect class="node" width="236" height="78"/>
+<text class="head" x="118" y="31">Client response</text>
+<text x="118" y="56">SSE or JSON + trace ID</text>
 </g>
-<g transform="translate(391 304)">
-<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
-<text x="16" y="31" class="k">05   ACCOUNTING</text><text x="16" y="68" class="h">Settle usage</text>
-<text x="16" y="106" class="d">Use reported tokens</text><text x="16" y="134" class="d">Keep hold if usage is lost</text>
+<g transform="translate(332 202)">
+<rect class="node" width="236" height="78"/>
+<text class="head" x="118" y="31">Usage accounting</text>
+<text x="118" y="56">Settle tokens and INR</text>
 </g>
-<g transform="translate(28 304)">
-<rect width="298" height="156" rx="15" fill="#def0e5" stroke="#d3d8ce"/>
-<text x="16" y="31" class="k">06   CLIENT</text><text x="16" y="68" class="h">Response</text>
-<text x="16" y="106" class="d">Stream SSE or return JSON</text><text x="16" y="134" class="d">Trace ID links the receipt</text>
+<g transform="translate(642 202)">
+<rect class="node" width="236" height="78"/>
+<text class="head" x="118" y="31">Groq or Workers AI</text>
+<text x="118" y="56">Retry and failover</text>
 </g>
-<g transform="translate(28 548)">
-<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
-<text x="16" y="31" class="k">AGENT TOOL</text><text x="16" y="68" class="h">resolve_refund</text>
-<text x="16" y="106" class="d">Validate call and order</text><text x="16" y="134" class="d">SQLite ledger · safe replay</text>
+<g transform="translate(22 370)">
+<rect class="node" width="236" height="78"/>
+<text class="head" x="118" y="31">Refund agent</text>
+<text x="118" y="56">Validate and write once</text>
 </g>
-<g transform="translate(391 548)">
-<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
-<text x="16" y="31" class="k">ASYNC TRACES</text><text x="16" y="68" class="h">Queue → D1</text>
-<text x="16" y="106" class="d">Hosted control traffic</text><text x="16" y="134" class="d">Guest traces stay isolated</text>
+<g transform="translate(332 370)">
+<rect class="node" width="236" height="78"/>
+<text class="head" x="118" y="31">Trace storage</text>
+<text x="118" y="56">Queue to D1 and projection</text>
 </g>
-<g transform="translate(754 548)">
-<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
-<text x="16" y="31" class="k">MCP   /   READ ONLY</text><text x="16" y="68" class="h">team_metrics</text>
-<text x="16" y="106" class="d">Read retained team traces</text><text x="16" y="134" class="d">No order or refund access</text>
+<g transform="translate(642 370)">
+<rect class="node" width="236" height="78"/>
+<text class="head" x="118" y="31">MCP server</text>
+<text x="118" y="56">Read-only team_metrics</text>
 </g>
-<path d="M326 154H386"/><path d="M689 154H749"/><path d="M903 232V299"/>
-<path d="M754 382H694"/><path d="M391 382H331"/>
-<path d="M540 232V267H177V299"/><text x="216" y="258" class="d">Hit · zero new tokens</text>
-<path d="M177 460V543"/><text x="193" y="507" class="d">Tool call only</text>
-<path d="M540 460V543" stroke-dasharray="6 5"/><text x="556" y="507" class="d">Deferred</text>
-<path d="M689 626H749" stroke-dasharray="6 5"/>
+<rect x="22" y="22" width="4" height="78" fill="#bc3825"/>
+<path d="M259 61H331"/><path d="M569 61H641"/>
+<text x="605" y="48">Miss</text>
+<path d="M760 101V201"/><text x="816" y="156">Dispatch</text>
+<path d="M641 241H569"/><path d="M331 241H259"/>
+<path d="M450 101V151H140V201"/><text x="295" y="139">Cache hit</text>
+<path d="M140 281V369"/><text x="205" y="315">Tool call</text>
+<path d="M450 281V369" stroke-dasharray="6 4"/><text x="536" y="315">Async trace</text>
+<path d="M569 409H641"/><text x="605" y="395">Metrics</text>
 </svg>
