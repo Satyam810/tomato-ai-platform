@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 300" width="1060" height="300" role="img" aria-labelledby="title desc">
+<title id="title">Tomato · Request receipt</title>
+<desc id="desc">A synthetic email is masked before routing. An injected Groq failure sends the request to a simulated Cloudflare model. The receipt records both attempts.</desc>
+<style>
+text{font-family:system-ui,sans-serif;fill:#222722}
+.label{font:600 16px monospace;letter-spacing:1px}
+.name{font-size:24px;font-weight:700}
+.note{font-size:18px}
+.line{fill:none;stroke:#9fa7a0;stroke-width:3}
+.dot{fill:#d63a24}
+@media (prefers-reduced-motion:no-preference){.dot{animation:step 4.8s ease-in-out 1}.b{animation-delay:.65s}.c{animation-delay:1.3s}.d{animation-delay:1.95s}}
+@keyframes step{0%,35%,100%{opacity:1}15%{opacity:.16}}
+</style>
+<rect width="1060" height="300" rx="22" fill="#faf7ef"/>
+<g transform="translate(55 47)"><path fill="#dd3923" d="M0 -11C-33 -24 -30 23 0 21C30 23 33 -24 0 -11Z"/><path fill="#28664d" d="M0 -11L-16 -17L-5 -7L-11 -2L0 -6L12 -1L6 -9L16 -16L3 -12L6 -24L0 -22Z"/></g>
+<text x="93" y="56" class="name">Tomato</text><text x="1018" y="54" text-anchor="end" class="label">REQUEST RECEIPT   /   SIMULATION</text>
+<path d="M38 86H1022" stroke="#d9d6cc"/>
+<path class="line" d="M51 180H219Q239 180 239 160V148Q239 128 259 128H472Q492 128 492 148V211Q492 231 512 231H731Q751 231 751 211V200Q751 180 771 180H1008"/>
+<g class="dot"><circle cx="51" cy="180" r="9"/></g>
+<circle class="dot b" cx="270" cy="128" r="9"/>
+<circle class="dot c" cx="525" cy="231" r="9" style="fill:#217253"/>
+<circle class="dot d" cx="788" cy="180" r="9" style="fill:#217253"/>
+<text x="41" y="145" class="name">Privacy</text><text x="41" y="222" class="note">Email masked</text>
+<text x="263" y="175" class="name">Groq</text><text x="263" y="204" class="note" style="fill:#a8301d">Failure injected</text>
+<text x="516" y="158" class="name">Cloudflare</text><text x="516" y="188" class="note" style="fill:#21644a">Fallback succeeds</text>
+<text x="782" y="145" class="name">HTTP 200</text><text x="782" y="222" class="note">Two attempts traced</text>
+</svg>
