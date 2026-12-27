@@ -87,8 +87,9 @@ export class Preview extends DurableObject<Env> {
   async fetch(req: Request) {
     if (!accepted(req, this.env)) return denied()
     const proof = new URL(req.url).pathname === '/api/demo/proof'
-    if (!(await this.ctx.storage.getAlarm()))
-      await this.ctx.storage.setAlarm(Date.now() + (proof ? 60000 : fresh))
+    const expiry = await this.ctx.storage.getAlarm()
+    if (expiry !== null && expiry <= Date.now()) return denied(409)
+    if (expiry === null) await this.ctx.storage.setAlarm(Date.now() + (proof ? 60000 : fresh))
     const response = await this.app.fetch(req)
     this.db.flush()
     return response
@@ -157,13 +158,16 @@ export class ReleaseControl extends DurableObject<Env> {
               maxAge: fresh / 1000,
             })
         }
-        const cost = c.req.path.endsWith('/experiment')
-          ? 12
-          : proof
-            ? 4
-            : c.req.path.endsWith('/refund')
-              ? 2
-              : 1
+        const cost =
+          c.req.path === '/api/demo/controls/eval'
+            ? 16
+            : c.req.path.endsWith('/experiment')
+              ? 12
+              : proof
+                ? 4
+                : c.req.path.endsWith('/refund')
+                  ? 2
+                  : 1
         if (!state && !this.permit('demo-writes', 850, 86400000, cost)) return full()
         const r = new Request(c.req.raw)
         r.headers.delete('cookie')

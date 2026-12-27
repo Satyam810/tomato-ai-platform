@@ -314,13 +314,43 @@ async function browserFlow() {
         await click('Resolve refund')
         await see('Already refunded · ₹649')
         await nav('Teams & keys')
+        await click('Try demo controls')
+        await see('Save policy')
+        assert.equal(await page.getByText('Issue key', { exact: true }).count(), 0)
+        const field = page.getByLabel('Team name', { exact: true })
+        assert.equal(await field.inputValue(), 'Customer Care')
+        await field.fill('Review ' + width)
+        await page.getByLabel('Routing policy').selectOption({ index: 1 })
+        await click('Save policy')
+        await see('Saved')
+        await nav('Prompts & evals')
+        await page.getByRole('button', { name: 'Edit as new version' }).first().click()
+        assert.ok((await page.locator('#new-version').inputValue()).includes('{{case}}'))
+        await click('New version')
         await page
-          .getByLabel('Choose owner file')
-          .setInputFiles({
-            name: 'release.key',
-            mimeType: 'text/plain',
-            buffer: Buffer.from(owner),
-          })
+          .locator('#new-version')
+          .fill('Classify {{case}}. Decline late requests. Test ' + width)
+        await click('Save version')
+        await see('v4')
+        await page.getByLabel('Candidate', { exact: true }).selectOption('4')
+        await click('Run comparison')
+        await see('complete')
+        await page
+          .locator('.prompt')
+          .filter({ hasText: 'v4' })
+          .getByRole('button', { name: 'Promote' })
+          .click()
+        await page.locator('.prompt').filter({ hasText: 'v4' }).getByText('Active').waitFor()
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        await nav('Teams & keys')
+        assert.equal(await field.inputValue(), 'Review ' + width)
+        console.log('PASS demo policy, version comparison, promotion and persistence', width)
+        await click('Owner sign in')
+        await page.getByLabel('Choose owner file').setInputFiles({
+          name: 'release.key',
+          mimeType: 'text/plain',
+          buffer: Buffer.from(owner),
+        })
         await see('New team')
         await click('Lock')
         await see('Ready to trace')

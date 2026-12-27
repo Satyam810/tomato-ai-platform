@@ -2,7 +2,9 @@
 
 Send a synthetic request, break its primary route and inspect the resulting receipt. Follow the same request path through a mock refund, prompt comparison and team controls.
 
-**Local release candidate.** Open [Tomato](http://127.0.0.1:8787) and choose **View evidence**. Choose **Run refund check** for a new local simulation, or inspect the recorded results of 29 actual gateway requests. This view uses [recorded synthetic evidence](evidence/providers.json) and spends no provider quota. The separate operator workspace starts in simulation. Hosting and publication are on hold.
+**[Open the public demo](https://tomato-gateway.satyamvatsa810.workers.dev/)** and select **Prompts & evals → Try demo controls**. Edit a prompt as a new version, retain `{{case}}`, save it and compare it with a baseline. Promote the candidate in your temporary workspace. Under **Teams & keys**, save a routing or budget change and test it in Request studio. The workspace lasts 30 minutes and supports three comparisons of up to four synthetic cases each. The simulated models use fixed rules. Owner authentication protects key management.
+
+Open [local Studio](http://127.0.0.1:8787) and choose **View evidence**. Choose **Run refund check** for a new local simulation, or inspect the recorded results of 29 actual gateway requests. This view uses [recorded synthetic evidence](evidence/providers.json) and spends no provider quota. The separate operator workspace starts in simulation.
 
 | Prompt | Groq GPT-OSS 20B | Cloudflare Llama 3.3 70B |
 | --- | ---: | ---: |

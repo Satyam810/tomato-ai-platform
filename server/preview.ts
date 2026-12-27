@@ -1,6 +1,7 @@
 import type { Hono, Context } from 'hono'
 import { z } from 'zod'
-import { metrics, refund } from './apps.ts'
+import { protect, settings } from './guard.ts'
+import { metrics, refund, dataset, samples, startEval } from './apps.ts'
 import { online } from './experiment.ts'
 import { type Gateway, problem } from './gateway.ts'
 
@@ -16,6 +17,7 @@ export function previewRoutes(
   })
   app.get('/api/demo/state', (c) => {
     const { db } = session(c, true)!
+    db.flush()
     const traces = db.traces().slice(0, 100)
     const team = db.team('care')!
     return c.json({
@@ -33,10 +35,60 @@ export function previewRoutes(
         },
       ],
       orders: db.all('SELECT * FROM orders'),
-      prompts: db.all('SELECT version, active FROM prompts WHERE active=1'),
-      jobs: [],
-      dataset: [],
+      prompts: db.all('SELECT version, body, active FROM prompts ORDER BY version DESC'),
+      jobs: db.jobs(),
+      dataset,
     })
+  })
+  // Each action targets only the disposable Customer Care gateway for this cookie.
+  app.post('/api/demo/controls/:action', async (c) => {
+    const g = session(c)
+    if (!g || g.mode !== 'simulation')
+      return c.json(problem(409, 'demo_expired_refresh_and_retry'), 409)
+    const input = await c.req.json()
+    const db = g.db
+    const team = db.team('care')!
+    switch (c.req.param('action')) {
+      case 'settings': {
+        const config = settings.strict().parse(protect(input).value)
+        db.save({ ...team, ...config, epoch: team.epoch + 1, experiment: undefined })
+        return c.json({ ok: true })
+      }
+      case 'prompts': {
+        const { body } = z
+          .object({ body: z.string().trim().min(1).max(1200).includes('{{case}}') })
+          .strict()
+          .parse(input)
+        if (db.all('SELECT version FROM prompts').length >= 10)
+          return c.json(problem(429, 'demo_version_limit'), 429)
+        const result = db.run(
+          'INSERT OR IGNORE INTO prompts(body,active) VALUES(?,0)',
+          protect(body).value
+        )
+        return c.json({ created: !!result.changes })
+      }
+      case 'promote': {
+        const { version } = z.object({ version: z.number().int() }).strict().parse(input)
+        if (!db.all('SELECT version FROM prompts WHERE version=?', version).length)
+          return c.notFound()
+        db.run('UPDATE prompts SET active=(version=?)', version)
+        return c.json({ ok: true })
+      }
+      case 'eval': {
+        const { versions, cases } = z
+          .object({ versions: z.array(z.number().int()).length(2), cases: samples.max(4) })
+          .strict()
+          .parse(input)
+        const jobs = db.jobs()
+        if (jobs.some((j) => ['queued', 'running'].includes(j.status)))
+          return c.json(problem(409, 'eval_running'), 409)
+        if (jobs.length >= 3) return c.json(problem(429, 'demo_comparison_limit'), 429)
+        const job = startEval(g, 'care', versions, cases)
+        return job ? c.json(job, 202) : c.json(problem(400, 'choose_two_versions'), 400)
+      }
+      default:
+        return c.notFound()
+    }
   })
   app.post('/api/demo/care/experiment', async (c) => {
     const g = session(c)

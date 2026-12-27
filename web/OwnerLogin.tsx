@@ -2,10 +2,12 @@ import { useEffect, useState, useRef } from 'react'
 import { LockKeyhole, X } from 'lucide-react'
 export function OwnerLogin({
   destination,
+  tryDemo,
   close,
   unlock,
 }: {
   destination: string
+  tryDemo?: () => void
   close?: () => void
   unlock: () => void
 }) {
@@ -32,7 +34,7 @@ export function OwnerLogin({
         <div className="actions">
           <h2 id="access-title">
             <LockKeyhole />
-            Owner sign in
+            {tryDemo ? destination : 'Owner sign in'}
           </h2>
           {close && (
             <button className="icon" aria-label="Close sign in" onClick={close}>
@@ -40,6 +42,17 @@ export function OwnerLogin({
             </button>
           )}
         </div>
+        {tryDemo && (
+          <>
+            <p>
+              Experiment in your own 30-minute workspace with simulated models and synthetic data.
+            </p>
+            <button className="primary" onClick={tryDemo}>
+              Try demo controls
+            </button>
+            <h3>Owner sign in</h3>
+          </>
+        )}
         <p>
           Open <b>{destination}</b> with your {local ? 'local' : 'release'} owner file. Select{' '}
           <code>{expected}</code>.

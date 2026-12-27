@@ -119,6 +119,7 @@ async function api(path: string, body?: unknown, demo=false) {
     headers: { 'Content-Type': 'application/json', 'X-Tomato-Local': 'console' },
     body: body ? JSON.stringify(body) : undefined,
   })
+  if (demo && r.status === 429) throw Error('Demo limit reached. Each workspace allows 3 comparisons and 10 versions. The shared daily limit also applies.')
   if (r.status === 403) {
     const state = await (await fetch('/api/session')).json()
     if (!state.authenticated) location.reload()
@@ -256,7 +257,7 @@ function Receipt({ t, busy }: { t?: Trace; busy?: boolean }) {
     </section>
   )
 }
-function App({demo,initialPage,requestOwner,canRun}:{demo:boolean,initialPage:number,canRun:boolean,requestOwner:(page:number)=>void}) {
+function App({demo,initialPage,requestOwner,canRun,controls}:{controls:boolean,demo:boolean,initialPage:number,canRun:boolean,requestOwner:(page:number)=>void}) {
   const [data, setData] = useState<State>(),
     [id, select] = useState('care'),
     [page, go] = useState(initialPage),
@@ -300,7 +301,7 @@ function App({demo,initialPage,requestOwner,canRun}:{demo:boolean,initialPage:nu
   }
   function navigate(i: number) {
     open(false)
-    if(demo&&i>=4){requestOwner(i);return}
+    if(demo&&!controls&&i>=4){requestOwner(i);return}
     go(i)
     inspect('')
     warn('')
@@ -339,7 +340,7 @@ function App({demo,initialPage,requestOwner,canRun}:{demo:boolean,initialPage:nu
           <img src={logo} />
           Tomato <small>AI</small>
         </div>
-        {demo?<div className="switch demo"><span>C</span><b>Customer Care</b><small>Demo</small></div>:<label className="switch">
+        {demo?<div className="switch demo"><span>C</span><b>{team.name}</b><small>Demo</small></div>:<label className="switch">
           <span>{team.name[0]}</span>
           <b>{team.name}</b>
           <ChevronDown />
@@ -364,7 +365,7 @@ function App({demo,initialPage,requestOwner,canRun}:{demo:boolean,initialPage:nu
               )}
               <button aria-current={i === page ? 'page' : undefined} onClick={() => navigate(i)}>
                 <p.icon />
-                {p.name}{demo&&i>=4&&<LockKeyhole className="private" aria-hidden/>}
+                {p.name}{demo&&!controls&&i>=4&&<LockKeyhole className="private" aria-hidden/>}
               </button>
             </div>
           ))}
@@ -415,11 +416,15 @@ function App({demo,initialPage,requestOwner,canRun}:{demo:boolean,initialPage:nu
               <ReceiptText />
               View evidence
             </button>}
-            {!demo&&(page===5||page===4&&!live)&&<button className="secondary newAction" onClick={()=>{
+            {((!demo&&page===5)||(page===4&&!live))&&<button className="secondary newAction" onClick={()=>{
              const input=document.getElementById(page===5?'new-team':'new-version')
              input?.focus({preventScroll:true});input?.scrollIntoView({block:'center'})
             }}><Plus/>{page===5?'New team':'New version'}</button>}
           </div>
+          {demo && page >= 4 && <p className="notice">
+            Demo controls · Private to this browser for 30 minutes. Use synthetic data only.
+            {page === 4 ? ' Simulated models use fixed rules. Up to 3 comparisons and 4 cases per run.' : ' Test your policy in Request studio. API keys require owner access.'}
+          </p>}
           {live && (
             <p className="notice">
               Real calls · fixed synthetic prompts only. Batch usage{' '}
@@ -693,6 +698,7 @@ function App({demo,initialPage,requestOwner,canRun}:{demo:boolean,initialPage:nu
           )}
           {page === 4 && (
             <Registry
+              demo={demo}
               key={id}
               data={data}
               team={team}
@@ -704,13 +710,13 @@ function App({demo,initialPage,requestOwner,canRun}:{demo:boolean,initialPage:nu
               }}
             />
           )}
-          {page === 5 && <Management key={id} team={team} act={act} busy={busy} />}
+          {page === 5 && <Management demo={demo} key={id} team={team} act={act} busy={busy} />}
         </div>
       </main>
     </div>
   )
 }
-type Actions = { act: (fn: () => Promise<void>) => void; busy: boolean; team: Workspace }
+type Actions = { demo: boolean; act: (fn: () => Promise<void>) => void; busy: boolean; team: Workspace }
 function Overview({
   data,
   team,
@@ -817,6 +823,7 @@ function Overview({
 }
 
 function Registry({
+  demo,
   data,
   team,
   act,
@@ -832,19 +839,22 @@ function Registry({
       <section className="panel">
         <header>
           <h2>Refund triage</h2>
-          <span className="tag">Shared across teams</span>
+          <span className="tag">{demo ? 'Demo only' : 'Shared across teams'}</span>
         </header>
         <div className="pad stack">
           {data.prompts.map((p) => (
             <div className="prompt" key={p.version}>
               <code>v{p.version}</code>
-              <p>{p.body}</p>
+              <p>{p.body}{demo && <button className="secondary" onClick={()=>{
+                edit(p.body)
+                document.getElementById('new-version')?.focus()
+              }}>Edit as new version</button>}</p>
               {p.active ? (
                 <span className="tag green">Active</span>
               ) : (
                 <button
                   disabled={busy}
-                  onClick={() => act(() => api('promote', { version: p.version }))}
+                  onClick={() => act(() => api(demo ? 'controls/promote' : 'promote', { version: p.version }, demo))}
                 >
                   Promote
                 </button>
@@ -865,7 +875,7 @@ function Registry({
             disabled={data.mode === 'real' || busy || !body.includes('{{case}}')}
             onClick={() =>
               act(async () => {
-                const r = await api('prompts', { body })
+                const r = await api(demo ? 'controls/prompts' : 'prompts', { body }, demo)
                 if (!r.created) throw Error('This version already exists')
                 edit('')
               })
@@ -890,6 +900,7 @@ function Registry({
               <label key={i}>
                 {i ? 'Candidate' : 'Baseline'}
                 <select
+                  aria-label={i ? 'Candidate' : 'Baseline'}
                   value={v}
                   onChange={(e) =>
                     pick(versions.map((x, j) => (i === j ? Number(e.target.value) : x)))
@@ -929,7 +940,7 @@ function Registry({
               </div>
             ))}
             <button
-              disabled={data.mode === 'real' || cases.length >= 12}
+              disabled={data.mode === 'real' || cases.length >= (demo ? 4 : 12)}
               onClick={() => set([...cases, { input: '', expected: '' }])}
             >
               <Plus />
@@ -947,7 +958,7 @@ function Registry({
               versions[0] === versions[1] ||
               ['queued', 'running'].includes(job?.status ?? '')
             }
-            onClick={() => act(() => api(team.id + '/eval', { versions, cases }))}
+            onClick={() => act(() => api(demo ? 'controls/eval' : team.id + '/eval', { versions, cases }, demo))}
           >
             <Play />
             Run comparison
@@ -1006,7 +1017,7 @@ function Registry({
     </div>
   )
 }
-function Management({ team, act, busy }: Actions) {
+function Management({ team, act, busy, demo }: Actions) {
   const [form, set] = useState(team),
     [name, type] = useState(''),
     [key, reveal] = useState(''),
@@ -1041,14 +1052,14 @@ function Management({ team, act, busy }: Actions) {
           onSubmit={(e) => {
             e.preventDefault()
             act(async () => {
-              const { metrics, keys, online, experiment, ...config } = form
-              await api(team.id + '/settings', {
-                ...config,
+              const { name, rpm, budget_inr, token_budget, policy, threshold, ttl } = form
+              await api(demo ? 'controls/settings' : team.id + '/settings', {
+                name, rpm, budget_inr, token_budget, policy, threshold, ttl,
                 blocked_topics: topics
                   .split(',')
                   .map((t) => t.trim())
                   .filter(Boolean),
-              })
+              }, demo)
               confirm(true)
             })
           }}
@@ -1116,7 +1127,7 @@ function Management({ team, act, busy }: Actions) {
           </button>
         </form>
       </section>
-      <section className="panel">
+      {!demo && <><section className="panel">
         <header>
           <h2>
             <KeyRound />
@@ -1179,7 +1190,7 @@ function Management({ team, act, busy }: Actions) {
           Create team with key
         </button>
         <p>Select the new team from the workspace menu after copying the key.</p>
-      </section>
+      </section></>}
     </div>
   )
 }
@@ -1187,14 +1198,17 @@ function WorkspaceRoot(){
  const [session,setSession]=useState<{authenticated:boolean,demo:boolean}>()
  const [failed,setFailed]=useState(false)
  const [target,ask]=useState<number|null>(null)
+ const [controls,enableControls]=useState(false)
  const [start,initial]=useState(0)
  useEffect(()=>{fetch('/api/session').then(r=>{if(!r.ok)throw Error();return r.json()}).then(setSession).catch(()=>setFailed(true))},[])
  if(!session)return <div className="p-10">{failed?<button onClick={()=>location.reload()}>Reconnect to Tomato</button>:'Opening Request studio…'}</div>
  const demo=!session.authenticated
  const mandatory=demo&&!session.demo
  return <>
- {!mandatory&&<App canRun={session.demo} key={demo?'demo':'owner'} demo={demo} initialPage={start} requestOwner={ask}/>}
- {(mandatory||target!==null)&&<OwnerLogin destination={pages[target??0].name} close={mandatory?undefined:()=>ask(null)} unlock={()=>{
+ {!mandatory&&<App controls={controls} canRun={session.demo} key={demo?(controls?'controls':'demo'):'owner'} demo={demo} initialPage={start} requestOwner={ask}/>}
+ {(mandatory||target!==null)&&<OwnerLogin tryDemo={!mandatory&&!controls&&target!==null&&target>=4?()=>{
+ initial(target);enableControls(true);ask(null);window.scrollTo(0,0)
+ }:undefined} destination={pages[target??0].name} close={mandatory?undefined:()=>ask(null)} unlock={()=>{
  initial(target??0);ask(null);setSession({...session,authenticated:true});window.scrollTo(0,0)
  }}/>}
  </>
