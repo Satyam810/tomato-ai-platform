@@ -1,4 +1,4 @@
-<h1 align="center">Tomato AI Platform</h1>
+<h1 align="center"><img src="web/tomato.svg" width="34" height="34" align="absmiddle" alt=""> Tomato AI Platform</h1>
 <p align="center"><img src="tomato-line.svg" width="200" height="10" alt=""></p>
 
 <p align="center"><a href="https://tomato-gateway.satyamvatsa810.workers.dev/">Open Request Studio</a></p>
