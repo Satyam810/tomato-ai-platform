@@ -3,15 +3,6 @@
 
 <p align="center"><a href="https://tomato-gateway.satyamvatsa810.workers.dev/">Open Request Studio</a></p>
 
-| Explore | Reference |
-| --- | --- |
-| 1. [What is Tomato AI?](#1-what-is-tomato-ai) | 7. [Changing a prompt or route](#7-changing-a-prompt-or-route) |
-| 2. [Try it in three minutes](#2-try-it-in-three-minutes) | 8. [What we measured](#8-what-we-measured) |
-| 3. [How the system fits together](#3-how-the-system-fits-together) | 9. [Cost model and optional operator setup](#9-cost-model-and-optional-operator-setup) |
-| 4. [Anatomy of a request](#4-anatomy-of-a-request) | 10. [Interview refresher](#10-interview-refresher) |
-| 5. [Prove a refund](#5-prove-a-refund) | 11. [Source guide](#11-source-guide) |
-| 6. [Run locally](#6-run-locally) |  |
-
 ## 1. What is Tomato AI?
 
 Tomato AI is an OpenAI-compatible gateway that gives product teams one place to control model access, protect customer data and explain what happened on each request.
@@ -43,9 +34,34 @@ A temporary workspace lasts **30 minutes**. It allows ten prompt versions includ
 
 ## 3. How the system fits together
 
-![Gateway request flow through guardrails, cache, routing and usage settlement to the response, with separate agent tools, trace storage and read-only MCP.](tomato-architecture.svg)
+```mermaid
+flowchart TD
+  subgraph Control[Control plane]
+    Config[Teams and prompts] --> Eval[Eval runner]
+    Config --> Agent[Refund agent]
+  end
+  Client[Studio or API] --> Auth
+  Eval --> Auth
+  Agent --> Auth
+  subgraph Gateway[Chat gateway]
+    Auth[Team key and RPM] --> Guard[PII and topic checks]
+    Guard --> Cache{FAQ cache}
+    Cache -->|Miss| Route[Route and reserve budget]
+    Route -->|Retry and failover| Models[Groq or Workers AI]
+    Models --> Usage[Settle usage]
+    Usage --> Reply[JSON or SSE]
+    Cache -->|Hit| Reply
+  end
+  Reply --> Receipt[Caller and request receipt]
+  Reply -->|Refund tool call| Validate[Validate order and eligibility]
+  Validate --> Ledger[(SQLite refund ledger)]
+  Reply -.->|Hosted control traces| Queue[Trace queue]
+  Queue --> D1[(D1 traces)]
+  D1 --> Recent[Recent team metrics]
+  Recent --> MCP[MCP team_metrics]
+```
 
-React, Vite and Tailwind power Studio. Both TypeScript runtimes use Hono for HTTP, Zod for validation and SQLite for transactional state. The gateway accepts interchangeable stores and model transports.
+React, Vite and Tailwind power Studio. Both TypeScript runtimes use Hono for HTTP, Zod for validation and SQLite for transactional state. The [gateway](server/gateway.ts) accepts interchangeable stores and model transports.
 
 | Boundary | Local Node | Hosted Cloudflare Worker |
 | --- | --- | --- |
@@ -213,18 +229,8 @@ Live models require a separate operator profile. Verify free-only status, model 
 | Evals | Background jobs compare frozen prompts and labeled cases on pinned routes. | A fallback or cache hit would obscure which model produced the answer. |
 | A/B routing | A stable subject hash selects an arm. Recovered requests stay attributed to that arm. | Operators can see when fallback hides a weak primary route. |
 
-## 11. Source guide
+## 11. Release checks and attribution
 
-| Start here | Responsibility |
-| --- | --- |
-| [Studio](web/main.tsx) · [Refund proof](web/RefundProof.tsx) | Screens, receipts, workspace selection and replay |
-| [API](server/api.ts) · [Sessions](server/session.ts) · [Preview](server/preview.ts) | Authorization, evaluator hooks and guest capabilities |
-| [Gateway](server/gateway.ts) · [Guards](server/guard.ts) · [Providers](server/providers.ts) | Admission, cache, schema checks, transport and SSE |
-| [Applications](server/apps.ts) · [Experiments](server/experiment.ts) · [MCP](server/mcp.ts) | Agent, eval runner, traffic assignment and metrics |
-| [Store](server/store.ts) · [Repository](server/repository.ts) · [Verifier](server/check.ts) | Persistence, accounting and independent consistency checks |
-| [Node entry](server/main.ts) · [Worker entry](edge/release.ts) · [D1 schema](edge/schema.sql) | Runtime wiring, queue delivery and trace storage |
-| [Tests](tests) · [Evidence](evidence) | Reproducible checks, frozen inputs and archived observations |
-
-After building in a clean checkout, `npm.cmd run release:check` runs the local release gate. The [release guide](RELEASE.md) explains the explicit hostname and storage bindings. [Architecture](ARCHITECTURE.md), [decisions](DECISIONS.md), [test notes](TEST_RESULTS.md), [project status](PROJECT_STATUS.md) and [walkthrough](WALKTHROUGH.md) record earlier checkpoints. Their release status may predate the public demo.
+After building in a clean checkout, `npm.cmd run release:check` runs the local release gate. The [release guide](RELEASE.md) explains the explicit hostname and storage bindings.
 
 The local vector subset uses `wink-embeddings-sg-100d`. See the [third-party MIT notice](THIRD_PARTY_LICENSE.txt) for attribution.
