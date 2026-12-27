@@ -1,10 +1,18 @@
 # Tomato AI Platform
 
-**[Open Request Studio](https://tomato-gateway.satyamvatsa810.workers.dev/)** · [Run locally](#run-locally) · [Inspect a refund](#prove-a-refund) · [Read the results](#what-we-measured)
+**[Open Request Studio](https://tomato-gateway.satyamvatsa810.workers.dev/)** · [Run locally](#run-locally) · [Inspect a refund](#prove-a-refund) · [Read the results](#what-we-measured) · [Interview refresher](#interview-refresher)
 
-Forty product teams call five model providers directly. A provider outage takes support offline for three hours. Finance cannot predict spend, engineers cannot tell which prompt is live, and customer phone numbers reach logs.
+## What is Tomato AI?
 
-Tomato puts one OpenAI-compatible gateway between those teams and their models. V1 implements two provider adapters and a refund agent. The central design choice is a **Request Receipt**. When support asks “Did the model see the phone number, which route answered, and did we refund twice?”, the operator can follow one request from policy checks to the ledger.
+Tomato AI is an OpenAI-compatible gateway that gives product teams one place to control model access, protect customer data and explain what happened on each request.
+
+**The problem.** In the assignment, 40 teams integrate directly with five providers. One outage takes support offline for three hours. Bills are unpredictable, customer phone numbers reach logs, and nobody knows which prompt is live.
+
+**The design.** Teams keep their chat API. Tomato applies policy before a model sees the request, switches routes when a provider fails and records the result in a **Request Receipt**. V1 connects Groq and Cloudflare Workers AI. The refund agent shows where model authority ends. A model may request a refund check, but application code decides eligibility and the ledger prevents a second payout.
+
+![Public Request Studio showing a synthetic email masked, Groq offline, a recovered Cloudflare response and zero actual outlay.](tomato-studio.png)
+
+*Captured in an anonymous demo workspace. Both providers are simulated. [Recorded real-model results](#recorded-provider-traffic) are reported separately.*
 
 ![A simulated request masks an email, skips Groq after an injected failure and succeeds on Cloudflare. The receipt shows both attempts.](tomato-route.svg)
 
@@ -25,27 +33,9 @@ A temporary workspace lasts **30 minutes**. It allows ten prompt versions includ
 
 ## How the system fits together
 
-```text
-React Studio                 OpenAI clients                MCP client
-     |                              |                           |
-     +-------------------- Hono HTTP boundary ------------------+
-     |                              |                           |
- Control plane                 Gateway                     team_metrics
- teams, keys, policies         auth, RPM, guardrails            |
- prompts and jobs              cache, route, reservation        |
-     |                              |                           |
-     +-- eval runner -------------->|                           |
-     +-- refund agent ------------->|                           |
-           |                        +--> transport              |
-           |                        |    simulation or          |
-           |                        |    Groq / Workers AI      |
-           |                        |                           |
-       order ledger           settle usage, return SSE / JSON   |
-                                    |                           |
-                               deferred traces --> read model --+
-                                                        |
-                                              receipts and metrics
-```
+![Gateway request flow through guardrails, cache, routing and usage settlement to the response, with separate agent tools, trace storage and read-only MCP.](tomato-architecture.svg)
+
+Read across the top row and back along the middle. A cache hit skips the model. The lower row separates the optional refund action from the trace pipeline and the read-only metrics interface.
 
 TypeScript runs on both targets. React, Vite and Tailwind build the UI. Hono handles HTTP, Zod validates input, and SQLite holds transactional state. The same gateway takes a store and transport as dependencies. Switching to a controlled upstream exercises routing and accounting without spending provider quota.
 
@@ -208,6 +198,23 @@ The public workspace has no live model controls. For a separately authorized loc
 1. Confirm `git check-ignore -v .dev.vars` shows an ignore rule and `git ls-files -- .dev.vars` prints nothing. Only create the file from the example if absent. Set `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` privately. Scope access to the intended account and Workers AI. Keep credentials out of frontend variables.
 2. Only after authorization and quota checks, use `npm.cmd run lab -- <batch-name> --confirmed-free` with a unique 5–36 character lowercase alphanumeric or hyphenated name. Port 8788 serves a separate database and restricted synthetic presets. A full comparison needs eight calls per provider.
 3. The journal reserves calls before dispatch, up to eight Groq and ten Cloudflare requests per batch. A failed or uncertain dispatch blocks that provider. Missing or insufficient Groq quota headers stop further calls. Cloudflare does not supply a remaining-neuron balance here. Reopening a batch preserves its journal. A new name creates a separate cap. Never run concurrent batches or rely on this as an account-wide limit.
+
+## Interview refresher
+
+| Concept | Where and how Tomato uses it | Why it matters |
+| --- | --- | --- |
+| PII masking | The gateway replaces recognized identifiers before dispatch and records counts. | Support can inspect a receipt without seeing the original phone number. |
+| Rate limits and budgets | Admission counts requests per key. A team hold reserves tokens and INR before each attempt. | Bursts and cumulative spend need different limits. |
+| Semantic cache | The gateway checks team, intent, policy and expiry before comparing vectors. | A close paraphrase can reuse an answer. A changed policy invalidates it. |
+| Retries and fallback | Backoff gives a transient failure time to clear. Another provider can take over before streaming starts. | The client receives one coherent answer. |
+| Circuit breaker | After three counted failures the gateway skips a route for 30 seconds, then permits one probe. | Other requests avoid repeated timeouts during an outage. |
+| SSE | Server-sent events deliver chat chunks and optional final usage over HTTP. | The client can display text as it arrives and account for tokens at the end. |
+| Tool calling | The agent checks the model’s `resolve_refund` arguments against the requested order. | A generated action still needs application authorization. |
+| Idempotency | A unique team/order ledger entry returns the existing reference on replay. | Retrying after a lost response cannot issue another refund. |
+| Async traces | The hosted control path schedules queue delivery to D1 after capturing request facts. | A slow trace store can delay the dashboard without delaying the reply. |
+| MCP | Model Context Protocol exposes `team_metrics` to an external client using the caller’s team key. | An assistant can inspect its team's metrics without refund permissions. |
+| Evals | Background jobs compare frozen prompts and labeled cases on pinned routes. | A fallback or cache hit would obscure which model produced the answer. |
+| A/B routing | A stable subject hash selects an arm. Recovered requests stay attributed to that arm. | Operators can see when fallback hides a weak primary route. |
 
 ## Source guide
 

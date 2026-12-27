@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 740" width="1080" height="740" role="img" aria-labelledby="title description">
+<title id="title">Tomato AI · One chat request</title>
+<desc id="description">Read across the top and back along the middle row. A cache hit skips dispatch. Traces are deferred. Refund tools and MCP use different permissions.</desc>
+<style>
+text{font-family:system-ui,sans-serif;fill:#202c29}
+.h{font-size:24px;font-weight:700}
+.k{font:600 17px monospace;fill:#a73323;letter-spacing:1px}
+.d{font-size:19px}
+path{fill:none;stroke:#386e5a;stroke-width:3;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><polygon points="0,0 10,5 0,10" fill="#386e5a"/></marker></defs>
+<rect width="1080" height="740" rx="22" fill="#f7f5ed"/>
+<text x="28" y="45" class="h">Tomato AI   /   Request flow</text>
+<text x="1052" y="44" text-anchor="end" class="k">POST /v1/chat/completions</text>
+<g transform="translate(28 76)">
+<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
+<text x="16" y="31" class="k">01   ENTRY</text><text x="16" y="68" class="h">Studio or API</text>
+<text x="16" y="106" class="d">Resolve team from key</text><text x="16" y="134" class="d">Check requests per minute</text>
+</g>
+<g transform="translate(391 76)">
+<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
+<text x="16" y="31" class="k">02   GUARDRAILS</text><text x="16" y="68" class="h">Protect the request</text>
+<text x="16" y="106" class="d">Mask PII · block topics</text><text x="16" y="134" class="d">Check scoped FAQ cache</text>
+</g>
+<g transform="translate(754 76)">
+<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
+<text x="16" y="31" class="k">03   CACHE MISS</text><text x="16" y="68" class="h">Route by team policy</text>
+<text x="16" y="106" class="d">Select primary provider</text><text x="16" y="134" class="d">Reserve tokens and INR</text>
+</g>
+<g transform="translate(754 304)">
+<rect width="298" height="156" rx="15" fill="#fff0e9" stroke="#d3d8ce"/>
+<text x="16" y="31" class="k">04   TRANSPORT</text><text x="16" y="68" class="h">Groq or Workers AI</text>
+<text x="16" y="106" class="d">Retry · breaker · fallback</text><text x="16" y="134" class="d">Public demo simulates both</text>
+</g>
+<g transform="translate(391 304)">
+<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
+<text x="16" y="31" class="k">05   ACCOUNTING</text><text x="16" y="68" class="h">Settle usage</text>
+<text x="16" y="106" class="d">Use reported tokens</text><text x="16" y="134" class="d">Keep hold if usage is lost</text>
+</g>
+<g transform="translate(28 304)">
+<rect width="298" height="156" rx="15" fill="#def0e5" stroke="#d3d8ce"/>
+<text x="16" y="31" class="k">06   CLIENT</text><text x="16" y="68" class="h">Response</text>
+<text x="16" y="106" class="d">Stream SSE or return JSON</text><text x="16" y="134" class="d">Trace ID links the receipt</text>
+</g>
+<g transform="translate(28 548)">
+<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
+<text x="16" y="31" class="k">AGENT TOOL</text><text x="16" y="68" class="h">resolve_refund</text>
+<text x="16" y="106" class="d">Validate call and order</text><text x="16" y="134" class="d">SQLite ledger · safe replay</text>
+</g>
+<g transform="translate(391 548)">
+<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
+<text x="16" y="31" class="k">ASYNC TRACES</text><text x="16" y="68" class="h">Queue → D1</text>
+<text x="16" y="106" class="d">Hosted control traffic</text><text x="16" y="134" class="d">Guest traces stay isolated</text>
+</g>
+<g transform="translate(754 548)">
+<rect width="298" height="156" rx="15" fill="#fff" stroke="#d3d8ce"/>
+<text x="16" y="31" class="k">MCP   /   READ ONLY</text><text x="16" y="68" class="h">team_metrics</text>
+<text x="16" y="106" class="d">Read retained team traces</text><text x="16" y="134" class="d">No order or refund access</text>
+</g>
+<path d="M326 154H386"/><path d="M689 154H749"/><path d="M903 232V299"/>
+<path d="M754 382H694"/><path d="M391 382H331"/>
+<path d="M540 232V267H177V299"/><text x="216" y="258" class="d">Hit · zero new tokens</text>
+<path d="M177 460V543"/><text x="193" y="507" class="d">Tool call only</text>
+<path d="M540 460V543" stroke-dasharray="6 5"/><text x="556" y="507" class="d">Deferred</text>
+<path d="M689 626H749" stroke-dasharray="6 5"/>
+</svg>
