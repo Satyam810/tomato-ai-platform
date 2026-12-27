@@ -5,21 +5,24 @@
 
 ## 1. What is Tomato AI?
 
-Tomato AI is an OpenAI-compatible gateway that gives product teams one place to control model access, protect customer data and explain what happened on each request.
+Tomato AI is an OpenAI-compatible gateway for Groq and Cloudflare Workers AI. It masks sensitive data, enforces team budgets and records each routing decision in a **Request Receipt**.
 
-**The problem.** In the assignment, 40 teams integrate directly with five providers. One outage takes support offline for three hours. Bills are unpredictable, customer phone numbers reach logs, and nobody knows which prompt is live.
+The brief describes 40 teams integrating with five providers. An outage took support offline for three hours. Teams needed a way to switch providers, track spending and identify the active prompt without exposing customer details in logs.
 
-**The design.** Teams keep their chat API. Tomato applies policy before a model sees the request, switches routes when a provider fails and records the result in a **Request Receipt**. V1 connects Groq and Cloudflare Workers AI. The refund agent shows where model authority ends. A model may request a refund check, but application code decides eligibility and the ledger prevents a second payout.
+- **[Real provider calls](#recorded-provider-traffic)** — 29 recorded requests with synthetic inputs. Cloudflare answered when the gateway deliberately skipped Groq.
+- **[Refund replay](#5-prove-a-refund)** — Two attempts on one mock order produced one ₹649 ledger entry. Replay added ₹0. The recorded summary used the wrong currency on replay, and the display fix has only been tested locally.
+- **[Cache safety](#reproduce-the-offline-checks)** — The cache reused 14 of 16 safe paraphrases and rejected reuse on all 28 unsafe test pairs.
+- **[Streaming](#50-concurrent-streams)** — All 50 concurrent streams completed in a controlled local test. Gateway overhead was 1.53 ms at p95. End-to-end latency was 223 ms at p95.
+
+*The public demo runs the gateway and storage with simulated models.*
 
 ![Public Request Studio showing a synthetic email masked, Groq offline, a recovered Cloudflare response and zero actual outlay.](tomato-studio.png)
-
-*Captured in an anonymous demo workspace. Both providers are simulated. [Recorded real-model results](#recorded-provider-traffic) are reported separately.*
 
 ![A simulated request masks an email, skips Groq after an injected failure and succeeds on Cloudflare. The receipt shows both attempts.](tomato-route.svg)
 
 ## 2. Try it in three minutes
 
-Use synthetic inputs only. The demo runs the gateway and storage with simulated models. No sign-in required.
+Use synthetic inputs only. No sign-in is required.
 
 | In Studio | Try this | What to look for |
 | --- | --- | --- |
@@ -173,7 +176,7 @@ We wrote v3 after seeing the earlier failures. These are development results. No
 
 ### Reproduce the offline checks
 
-Run `npm.cmd run verify` from the project root. It builds, runs the Node tests, proof, holdout, cache, reliability, MCP, Worker emulation, browser checks and benchmark. It does not load provider credentials or call live models. The latest local verification passed **30/30 Node tests**. Use these commands to isolate a result.
+Run `npm.cmd run verify` from the project root. The offline suite builds the app and runs the checks below without provider credentials. The latest run passed **30/30 Node tests**.
 
 | Command after `npm.cmd run` | Scope and observed evidence |
 | --- | --- |
@@ -187,7 +190,7 @@ Run `npm.cmd run verify` from the project root. It builds, runs the Node tests, 
 
 The Node suite also covers Hindi and Hinglish masking with seven positive and six benign cases. See [quality evidence](evidence/QUALITY.md) for pair numbers, output files and scoring caveats.
 
-**Public smoke checks** used independent desktop and mobile-width browser sessions. Guest settings changed routing, comparison produced 16 traces, promotion stayed scoped and anonymous admin access was denied. Separate hosted checks exercised synthetic SSE, tool responses, 429s and masked trace delivery through Queues to D1. These checks used the public HTTPS entry point with simulated models.
+**Public smoke checks** used independent desktop and mobile-width browser sessions. Guest settings changed routing, comparison produced 16 traces, promotion stayed scoped and anonymous admin access was denied. Separate hosted checks exercised synthetic SSE, tool responses, 429s and masked trace delivery through Queues to D1. All hosted checks used simulated models.
 
 ### 50 concurrent streams
 
