@@ -28,7 +28,9 @@ Build a shared gateway that keeps support running through outages, protects cust
 
 ## 2. Try it in three minutes
 
-Use synthetic inputs only. No sign-in is required.
+**Test login.** Open Request Studio as a guest. No credentials are required. Select **Try demo controls** under Manage for an isolated workspace. Owner sign-in is private. Use synthetic inputs only.
+
+**Feature status.** The hosted demo supports routing, fallback, limits, cache, guardrails, prompt comparisons, tracing and mock refunds with simulated providers. API evaluators can issue a temporary key using the contract in section 6. Real-model evidence and outstanding verification gaps are in section 8.
 
 | In Studio | Try this | What to look for |
 | --- | --- | --- |
@@ -114,6 +116,8 @@ Change the replay reference in a copy of the export. The first check should reje
 See the [proof harness](tests/proof.ts) and [independent verifier](server/check.ts) for the database checks.
 
 ## 6. Run locally
+
+No environment file is required for local simulation. [.env.example](.env.example) lists optional variables. Only the operator profile uses the [.dev.vars.example](.dev.vars.example) format described in section 9.
 
 Use Git, Node.js **24.12+** and npm. The commands below use Windows PowerShell. On macOS or Linux use `npm` in place of `npm.cmd`. Install Chrome for the browser checks, or set `$env:BROWSER_CHANNEL='msedge'` if using Edge on Windows.
 
@@ -245,6 +249,12 @@ Live models require a separate operator profile. Verify free-only status, model 
 
 ## 11. Release checks and attribution
 
-After building in a clean checkout, `npm.cmd run release:check` runs the local release gate. The [release guide](RELEASE.md) explains the explicit hostname and storage bindings.
+The original inventory checker flags the required blank .env.example by filename and the Studio PNG as binary. Review those findings separately and investigate any others. After building in a clean checkout, `npm.cmd run release:check` runs the local release gate. The [release guide](RELEASE.md) explains the explicit hostname and storage bindings.
 
 The local vector subset uses `wink-embeddings-sg-100d`. See the [third-party MIT notice](THIRD_PARTY_LICENSE.txt) for attribution.
+
+## 12. AI usage log
+
+- **Design and implementation.** I supplied the brief, set the zero-cost constraint and chose the refund demo and release scope. OpenAI Codex helped design the architecture and wrote substantial portions of the gateway, Studio, tests and documentation.
+- **Review and testing.** I reviewed the interface and requested simpler navigation and isolated guest controls. Codex ran automated tests, browser checks and authorized synthetic provider experiments, then documented failures and verification limits in section 8.
+- **Release.** I approved publication and deployment. Codex assisted with the release and checked anonymous access.

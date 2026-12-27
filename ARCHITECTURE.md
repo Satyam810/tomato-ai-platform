@@ -20,6 +20,14 @@ flowchart LR
 
 These services share a process on the laptop. SQLite WAL stores the control plane, usage ledger, jobs, mock orders and traces in .local/tomato.sqlite. Operator actions require the private 256-bit owner capability exchanged for an expiring, revocable HttpOnly SameSite Strict session. The local console creates the key under .local. The Worker expects a preconfigured TOMATO_OWNER_HASH and fails closed if missing. Admin routes also check host, origin and a custom local header. Team keys cannot administer any workspace. The owner administers all non-judge teams and the shared prompt registry. The evidence view intentionally contains only synthetic records. Never expose the loopback console or accept a key upload on an untrusted host.
 
+## Data model and trade-offs
+
+The [SQLite schema](server/repository.ts) links each key digest to a team. RPM events use that digest. Usage holds reserve tokens and INR per attempt against team limits. Prompt versions have an active flag, and evaluation jobs snapshot the compared versions and cases. Traces use request IDs.
+
+Mock orders hold eligibility and amount. Refunds use the pair of team and order ID as their primary key, so a replay returns the existing reference. This design supports one refund per order per team and excludes partial refunds.
+
+Keeping admission and refunds in SQLite simplifies atomic updates but concentrates writes. Queueing hosted control traces reduces request latency at the cost of delayed dashboard updates. Guest previews keep traces in isolated temporary storage.
+
 ## Hot path
 
 1. Parse up to 32 KiB of JSON. Match a bearer key by SHA-256 digest. Only a suffix and digest are stored. Console and job requests use a separate in-process key for each team. A rolling 60-second window applies per key.
