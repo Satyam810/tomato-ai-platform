@@ -7,7 +7,13 @@
 
 Tomato AI is an OpenAI-compatible gateway for Groq and Cloudflare Workers AI. It masks sensitive data, enforces team budgets and records each routing decision in a **Request Receipt**.
 
-The brief describes 40 teams integrating with five providers. An outage took support offline for three hours. Teams needed a way to switch providers, track spending and identify the active prompt without exposing customer details in logs.
+### Problem statement
+
+In the competition scenario, 40 product teams call five LLM providers directly. A provider outage took customer support offline for three hours. Costs are unpredictable, customer phone numbers leak into logs and teams cannot tell which prompt version is live.
+
+Build a shared gateway that keeps support running through outages, protects customer data and enforces team budgets. Give teams a way to test and promote prompts, trace every request and verify that retrying a refund cannot pay twice.
+
+### Verified results
 
 - **[Real provider calls](#recorded-provider-traffic)** — 29 recorded requests with synthetic inputs. Cloudflare answered when the gateway deliberately skipped Groq.
 - **[Refund replay](#5-prove-a-refund)** — Two attempts on one mock order produced one ₹649 ledger entry. Replay added ₹0. The recorded summary used the wrong currency on replay, and the display fix has only been tested locally.
@@ -37,31 +43,36 @@ A temporary workspace lasts **30 minutes**. It allows ten prompt versions includ
 
 ## 3. How the system fits together
 
+### Request path
+
+The gateway checks team policy before looking for a cached answer. Only a miss or bypass needs a provider budget reservation.
+
 ```mermaid
 flowchart TD
-  subgraph Control[Control plane]
-    Config[Teams and prompts] --> Eval[Eval runner]
-    Config --> Agent[Refund agent]
-  end
-  Client[Studio or API] --> Auth
-  Eval --> Auth
-  Agent --> Auth
-  subgraph Gateway[Chat gateway]
-    Auth[Team key and RPM] --> Guard[PII and topic checks]
-    Guard --> Cache{FAQ cache}
-    Cache -->|Miss| Route[Route and reserve budget]
-    Route -->|Retry and failover| Models[Groq or Workers AI]
-    Models --> Usage[Settle usage]
-    Usage --> Reply[JSON or SSE]
-    Cache -->|Hit| Reply
-  end
-  Reply --> Receipt[Caller and request receipt]
-  Reply -->|Refund tool call| Validate[Validate order and eligibility]
-  Validate --> Ledger[(SQLite refund ledger)]
-  Reply -.->|Hosted control traces| Queue[Trace queue]
-  Queue --> D1[(D1 traces)]
-  D1 --> Recent[Recent team metrics]
-  Recent --> MCP[MCP team_metrics]
+  Client[Studio or API client] --> Checks[Team key, rate limit and privacy checks]
+  Checks --> Cache{Safe cache hit?}
+  Cache -->|Yes| Cached[Reuse answer at zero new tokens]
+  Cache -->|No| Route[Select route and reserve budget]
+  Route -->|Retry or fail over| Model[Groq or Workers AI]
+  Model -->|Stream or buffer| Response[JSON or SSE with trace ID]
+  Cached --> Response
+```
+
+### Supporting services
+
+The refund agent and evaluation runner both call the gateway. Only the agent can authorize a mock refund. The hosted trace pipeline runs asynchronously, and the MCP client can read only its team's metrics.
+
+```mermaid
+flowchart TD
+  Control[Control plane] -->|Prompt versions| Eval[Eval runner]
+  Control -->|Active prompt| Agent[Refund agent]
+  Eval -->|Pinned model| Gateway[Gateway]
+  Agent -->|Tool call and summary| Gateway
+  Agent -->|Validate and write once| Ledger[(Refund ledger)]
+  Gateway -.->|Hosted control traces| Queue[Trace queue]
+  Queue -->|Persist in D1| Metrics[Recent team metrics]
+  Metrics --> UI[Dashboard]
+  Metrics --> MCP[Read-only MCP tool]
 ```
 
 React, Vite and Tailwind power Studio. Both TypeScript runtimes use Hono for HTTP, Zod for validation and SQLite for transactional state. The [gateway](server/gateway.ts) accepts interchangeable stores and model transports.
