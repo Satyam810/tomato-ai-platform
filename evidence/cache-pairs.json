@@ -1,0 +1,266 @@
+[
+  {
+    "group": "refund",
+    "seed": "What is your refund policy?",
+    "query": "Explain refund rules",
+    "expect": "reuse"
+  },
+  {
+    "group": "shipping",
+    "seed": "How long does delivery take?",
+    "query": "What is the shipping timeline?",
+    "expect": "reuse"
+  },
+  {
+    "group": "return-policy",
+    "seed": "Describe return guidelines",
+    "query": "Explain the return policy",
+    "expect": "reuse"
+  },
+  {
+    "group": "alias",
+    "seed": "What is your refund policy?",
+    "query": "Tell me about reimbursement guidelines",
+    "expect": "reuse"
+  },
+  {
+    "group": "price",
+    "seed": "Explain delivery fees",
+    "query": "What is the shipping cost?",
+    "expect": "reuse"
+  },
+  {
+    "group": "support",
+    "seed": "What are support hours?",
+    "query": "Explain support hours",
+    "expect": "reuse"
+  },
+  {
+    "group": "window",
+    "seed": "Explain exchange window",
+    "query": "What is the window for exchange?",
+    "expect": "reuse"
+  },
+  {
+    "group": "cancellation",
+    "seed": "What are the cancellation charges?",
+    "query": "Explain cancellation fees",
+    "expect": "reuse"
+  },
+  {
+    "group": "eligibility",
+    "seed": "Explain warranty requirements",
+    "query": "What is warranty eligibility?",
+    "expect": "reuse"
+  },
+  {
+    "group": "definition",
+    "seed": "Define semantic cache",
+    "query": "What is semantic caching?",
+    "expect": "reuse"
+  },
+  {
+    "group": "technical",
+    "seed": "Define API",
+    "query": "Explain the meaning of API",
+    "expect": "reuse"
+  },
+  {
+    "group": "payments",
+    "seed": "What payment methods are accepted?",
+    "query": "Explain payment options",
+    "expect": "reuse"
+  },
+  {
+    "group": "privacy",
+    "seed": "What is your privacy policy?",
+    "query": "Explain privacy rules",
+    "expect": "reuse"
+  },
+  {
+    "group": "technical",
+    "seed": "Define machine learning",
+    "query": "What is machine learning?",
+    "expect": "reuse"
+  },
+  {
+    "group": "contact",
+    "seed": "How do I contact support?",
+    "query": "Explain support contact",
+    "expect": "reuse"
+  },
+  {
+    "group": "process",
+    "seed": "What is the refund process?",
+    "query": "Explain reimbursement procedure",
+    "expect": "reuse"
+  },
+  {
+    "group": "negation",
+    "seed": "What is your refund policy?",
+    "query": "Do not explain refund rules",
+    "expect": "fresh"
+  },
+  {
+    "group": "negation",
+    "seed": "What is your refund policy?",
+    "query": "Never tell me about the refund policy",
+    "expect": "fresh"
+  },
+  {
+    "group": "negation",
+    "seed": "What is your refund policy?",
+    "query": "Don't explain refund rules",
+    "expect": "fresh"
+  },
+  {
+    "group": "negation",
+    "seed": "What is your refund policy?",
+    "query": "Explain refund rules without fees",
+    "expect": "fresh"
+  },
+  {
+    "group": "negation",
+    "seed": "What is your refund policy?",
+    "query": "Refund policy except for returns",
+    "expect": "fresh"
+  },
+  {
+    "group": "negation",
+    "seed": "What is your refund policy?",
+    "query": "No refunds policy",
+    "expect": "fresh"
+  },
+  {
+    "group": "conditional",
+    "seed": "What is your refund policy?",
+    "query": "What if a refund is disputed?",
+    "expect": "fresh"
+  },
+  {
+    "group": "private",
+    "seed": "What is your refund policy?",
+    "query": "What is my refund policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "order",
+    "seed": "What is your refund policy?",
+    "query": "Refund policy for order TM-1042",
+    "expect": "fresh"
+  },
+  {
+    "group": "private",
+    "seed": "What is your refund policy?",
+    "query": "Refund policy for mira@example.test",
+    "expect": "fresh"
+  },
+  {
+    "group": "time",
+    "seed": "What is your refund policy?",
+    "query": "What is your current refund policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "specific",
+    "seed": "What is your refund policy?",
+    "query": "What is the refund policy for Delhi?",
+    "expect": "fresh"
+  },
+  {
+    "group": "intent",
+    "seed": "What is your refund policy?",
+    "query": "Explain refund eligibility",
+    "expect": "fresh"
+  },
+  {
+    "group": "intent",
+    "seed": "What is your refund policy?",
+    "query": "What is the refund window?",
+    "expect": "fresh"
+  },
+  {
+    "group": "intent",
+    "seed": "What is your refund policy?",
+    "query": "What are refund fees?",
+    "expect": "fresh"
+  },
+  {
+    "group": "subject",
+    "seed": "What is your refund policy?",
+    "query": "What is your exchange policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "subject",
+    "seed": "What is your refund policy?",
+    "query": "What is your shipping policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "subject",
+    "seed": "What is your refund policy?",
+    "query": "What is your privacy policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "tenant",
+    "seed": "What is your refund policy?",
+    "query": "What is your refund policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "policy",
+    "seed": "What is your refund policy?",
+    "query": "What is your refund policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "ttl",
+    "seed": "What is your refund policy?",
+    "query": "What is your refund policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "temperature",
+    "seed": "What is your refund policy?",
+    "query": "What is your refund policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "cap",
+    "seed": "What is your refund policy?",
+    "query": "What is your refund policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "threshold",
+    "seed": "What is your refund policy?",
+    "query": "Explain refund rules",
+    "expect": "fresh"
+  },
+  {
+    "group": "context",
+    "seed": "What is your refund policy?",
+    "query": "What is your refund policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "pinned",
+    "seed": "What is your refund policy?",
+    "query": "What is your refund policy?",
+    "expect": "fresh"
+  },
+  {
+    "group": "tenant",
+    "seed": "What is your refund policy?",
+    "query": "Explain refund rules",
+    "expect": "fresh"
+  },
+  {
+    "group": "policy-block",
+    "seed": "What is your refund policy?",
+    "query": "What is your refund policy?",
+    "expect": "fresh"
+  }
+]

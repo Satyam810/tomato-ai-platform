@@ -1,0 +1,5 @@
+server/vectors.ts
+evidence/providers.json
+.local/
+.cache/
+dist/

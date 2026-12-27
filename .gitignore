@@ -1,0 +1,17 @@
+node_modules/
+.env*
+.dev.vars*
+!.dev.vars.example
+.cache/
+.local/
+dist/
+coverage/
+*.log
+*.sqlite*
+.wrangler/
+*.pem
+*.key
+*.tsbuildinfo
+playwright-report/
+test-results/
+edge/wrangler.release.jsonc

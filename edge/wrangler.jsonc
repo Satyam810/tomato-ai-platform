@@ -1,0 +1,23 @@
+{
+  "name": "tomato-local-only",
+  "main": "worker.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "../dist" },
+  "durable_objects": { "bindings": [{ "name": "CONTROL", "class_name": "Control" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Control"] }],
+  "queues": {
+    "producers": [{ "binding": "TRACE_QUEUE", "queue": "tomato-local-traces" }],
+    "consumers": [{ "queue": "tomato-local-traces", "max_batch_size": 10, "max_batch_timeout": 1 }],
+  },
+  "d1_databases": [
+    {
+      "binding": "TRACES",
+      "database_name": "tomato-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
+  ],
+  "vars": { "TOMATO_EVAL": "0", "TOMATO_MCP": "0" },
+}

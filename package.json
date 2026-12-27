@@ -1,0 +1,60 @@
+{
+  "name": "tomato-platform",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "dev": "npm run build && npm start",
+    "start": "node --disable-warning=ExperimentalWarning server/main.ts",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test tests/*.test.ts",
+    "bench": "node tests/bench.ts",
+    "smoke": "node tests/smoke.ts",
+    "test:ui": "node tests/ui.ts",
+    "test:edge": "tsc -p edge --noEmit && node tests/edge.mjs",
+    "proof": "node tests/proof.ts",
+    "holdout": "node tests/holdout.ts",
+    "cache:safety": "node tests/cache-safety.ts",
+    "reliability": "node tests/reliability.ts",
+    "test:mcp": "node tests/mcp.ts",
+    "release:check": "node tests/release.mjs",
+    "verify": "npm run build && npm test && npm run proof && npm run holdout && npm run cache:safety && npm run reliability && npm run test:mcp && npm run test:edge && npm run test:hosted && npm run test:ui && npm run bench",
+    "lab": "node server/main.ts",
+    "test:live": "node tests/live.ts",
+    "vectors": "node tests/vectors.mjs",
+    "judge": "node server/main.ts --judge",
+    "test:hosted": "node tests/hosted.mjs",
+    "release:config": "node tests/render-release.mjs"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "^4.1.9",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.4",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "miniflare": "^5.20261217.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "wink-embeddings-sg-100d": "^1.1.0",
+    "wrangler": "4.177.0"
+  }
+}
